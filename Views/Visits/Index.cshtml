@@ -1,0 +1,122 @@
+﻿@using System.Globalization
+@model IEnumerable<WebApplication12.Models.Visit>
+
+@{
+    ViewData["Title"] = "سجل الزيارات";
+    var searchTerm = ViewBag.SearchTerm as string ?? "";
+    var searchDate = ViewBag.SearchDate as string ?? "";
+    var pageSize = ViewBag.PageSize ?? 5;
+    var currentPage = ViewBag.CurrentPage ?? 1;
+    var totalPages = ViewBag.TotalPages ?? 0;
+
+    // صلاحيات الأدمن (صلاحية مطلقة)
+    var isAdmin = User.IsInRole("Admin");
+}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+<div class="container-fluid py-4" style="background-color: #f4f7f6; min-height: 100vh; font-family: 'Segoe UI', Tahoma, sans-serif;">
+
+    <!-- الرأس -->
+    <div class="d-flex justify-content-between align-items-center mb-5 pb-4 border-bottom" style="border-color: #e0e0e0 !important;">
+        <div>
+            <h2 class="m-0" style="font-weight: 200; color: #2d3436; letter-spacing: 2px; font-size: 1.8rem;">
+                سجل الزيارات <span style="font-weight: 600; color: #636e72;">الطبية</span>
+            </h2>
+            <div class="mt-2" style="height: 2px; width: 40px; background-color: #2d3436; opacity: 0.8;"></div>
+            <p class="text-muted small mt-3 mb-0" style="font-style: italic; opacity: 0.6;">نظام عيادة وردة العمراني الموحد</p>
+        </div>
+
+        @if (User.IsInRole("Admin") || User.IsInRole("Receptionist") || User.IsInRole("Doctor"))
+        {
+            <a asp-action="Create" class="btn btn-dark px-4 py-2 shadow-sm" style="border-radius: 4px; background-color: #2d3436; border: none; font-size: 0.8rem; letter-spacing: 1px;">
+                <i class="bi bi-plus-lg me-2"></i> إضافة سجل جديد
+            </a>
+        }
+    </div>
+
+    <!-- شريط البحث (نفس التنسيق الفخم السابق) -->
+    <div class="card border-0 shadow-sm mb-4" style="border-radius:12px; background: white;">
+        <div class="card-body py-3">
+            <form asp-action="Index" method="get" class="row g-3 align-items-center">
+                <div class="col-md-5">
+                    <div class="input-group border-bottom shadow-none position-relative d-flex align-items-center">
+                        <span class="input-group-text bg-transparent border-0 ps-0"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" name="searchTerm" value="@searchTerm" class="form-control border-0 bg-transparent shadow-none" placeholder="ابحث باسم المريض أو الطبيب..." style="padding-left: 35px;">
+                        @if (!string.IsNullOrEmpty(searchTerm))
+                        {
+                            <a href="@Url.Action("Index", new { searchDate = searchDate, pageSize = pageSize })" class="text-danger opacity-50 link-clear-search" style="position: absolute; left: 10px; text-decoration: none;"><i class="bi bi-x-lg" style="font-size: 0.9rem;"></i></a>
+                        }
+                    </div>
+                </div>
+                <div class="col-md-1 text-end">
+                    <button type="submit" class="btn btn-dark btn-sm px-3 rounded-pill">تحديث</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- جدول البيانات -->
+    <div class="card border-0 shadow-sm overflow-hidden" style="border-radius:12px;">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0" style="background-color: white;">
+                <thead>
+                    <tr class="text-muted small bg-light">
+                        <th class="py-4 px-4 border-0">المريض</th>
+                        <th class="py-4 border-0">الطبيب المختص</th>
+                        <th class="py-4 border-0">التشخيص الطبي</th>
+                        <th class="py-4 text-center border-0">الحالة</th>
+                        <th class="py-4 text-end px-4 border-0">الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var v in Model)
+                    {
+                        // منطق السماح بالتعديل: إذا كان أدمن، أو إذا كان الطبيب خلال أقل من 24 ساعة
+                        bool canEdit = isAdmin || (User.IsInRole("Doctor") && (DateTime.Now - v.VisitDate).TotalHours <= 24);
+                        
+                        <tr class="visit-row border-top">
+                            <td class="px-4 py-4">
+                                <div class="fw-bold text-dark">@v.Appointment?.Patient?.FullName</div>
+                                <div class="text-muted small">REF-@v.Id.ToString("D4")</div>
+                            </td>
+                            <td>
+                                <span class="text-secondary small fw-bold px-3 py-1 bg-light border rounded-pill">د. @v.Appointment?.Doctor?.FullName</span>
+                            </td>
+                            <td>
+                                <div class="text-muted small" style="max-width: 250px;">@v.Diagnosis</div>
+                            </td>
+                            <td class="text-center">
+                                @if (canEdit)
+                                {
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill" style="font-size: 0.65rem;">قابل للتعديل</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-light text-muted border px-3 py-2 rounded-pill" style="font-size: 0.65rem;"><i class="bi bi-lock-fill me-1"></i> مؤرشف</span>
+                                }
+                            </td>
+                            <td class="text-end px-4">
+                                <div class="btn-group" dir="ltr">
+                                    @if (canEdit)
+                                    {
+                                        <a asp-action="Edit" asp-route-id="@v.Id" class="btn btn-sm btn-outline-secondary border-0" title="تعديل"><i class="bi bi-pencil-square fs-5"></i></a>
+                                    }
+                                    @if (isAdmin)
+                                    {
+                                        <a asp-action="Delete" asp-route-id="@v.Id" class="btn btn-sm btn-outline-danger border-0" onclick="return confirm('حذف نهائي؟')"><i class="bi bi-trash3 fs-5"></i></a>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .visit-row:hover { background-color: #fafafa !important; }
+    .link-clear-search:hover { opacity: 1 !important; transform: scale(1.1); transition: 0.2s; }
+</style>

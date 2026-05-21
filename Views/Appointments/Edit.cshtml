@@ -1,0 +1,88 @@
+﻿@model WebApplication12.Models.Appointment
+
+@{
+    ViewData["Title"] = "تعديل الموعد";
+}
+
+<div class="container py-4" style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+    <div class="card border-0 shadow-sm p-4" style="border-radius: 15px; background-color: white;">
+        <h3 class="fw-light mb-4 text-dark border-bottom pb-2">تعديل بيانات الموعد وإدارة الدفع</h3>
+        
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+            <input type="hidden" asp-for="Id" />
+
+            <div class="row g-3">
+                @* اختيار المريض *@
+                <div class="col-md-6">
+                    <label class="form-label small text-muted">المريض</label>
+                    <select asp-for="PatientId" class="form-select border-0 bg-light py-2" asp-items="ViewBag.PatientId">
+                        <option value="">-- اختر المريض --</option>
+                    </select>
+                    <span asp-validation-for="PatientId" class="text-danger small"></span>
+                </div>
+
+                @* اختيار الطبيب *@
+                <div class="col-md-6">
+                    <label class="form-label small text-muted">الطبيب</label>
+                    <select asp-for="DoctorId" class="form-select border-0 bg-light py-2" asp-items="ViewBag.DoctorId">
+                        <option value="">-- اختر الطبيب --</option>
+                    </select>
+                    <span asp-validation-for="DoctorId" class="text-danger small"></span>
+                </div>
+
+                @* التاريخ *@
+                <div class="col-md-6">
+                    <label class="form-label small text-muted">التاريخ والوقت</label>
+                    <input asp-for="Date" class="form-control border-0 bg-light py-2" type="datetime-local" 
+                           value="@Model?.Date.ToString("yyyy-MM-ddTHH:mm")" />
+                    <span asp-validation-for="Date" class="text-danger small"></span>
+                </div>
+
+                @* حالة الموعد *@
+                <div class="col-md-6">
+                    <label class="form-label small text-muted">حالة الموعد</label>
+                    <select asp-for="Status" class="form-select border-0 bg-light py-2" asp-items="ViewBag.Statuses">
+                        <option value="Pending">قيد الانتظار</option>
+                        <option value="Confirmed">مؤكد</option>
+                        <option value="Completed">مكتمل</option>
+                        <option value="Cancelled">ملغي</option>
+                    </select>
+                    <span asp-validation-for="Status" class="text-danger small"></span>
+                </div>
+
+                @* ========================================================
+                   تحديثات قسم الدفع المضافة لصفحة التعديل لإدارة السداد
+                   ======================================================== *@
+                @* طريقة الدفع *@
+                <div class="col-md-6">
+                    <label class="form-label small text-muted">طريقة الدفع</label>
+                    <select asp-for="PaymentMethod" class="form-select border-0 bg-light py-2">
+                        <option value="Cash">نقداً في العيادة (Cash)</option>
+                        <option value="Online">دفع إلكتروني (Online)</option>
+                    </select>
+                    <span asp-validation-for="PaymentMethod" class="text-danger small"></span>
+                </div>
+
+                @* حالة الدفع *@
+                <div class="col-md-6">
+                    <label class="form-label small text-muted">حالة الدفع الحالية</label>
+                    <select asp-for="PaymentStatus" class="form-select border-0 bg-light py-2">
+                        <option value="Unpaid">غير مدفوع (Unpaid)</option>
+                        <option value="Paid">تم الدفع بنجاح (Paid)</option>
+                    </select>
+                    <span asp-validation-for="PaymentStatus" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="mt-5 border-top pt-3">
+                <button type="submit" class="btn btn-dark px-5 py-2 shadow-sm" style="border-radius: 10px;">حفظ التغييرات</button>
+                <a asp-action="Index" class="btn btn-link text-decoration-none text-muted ms-2">العودة للقائمة</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

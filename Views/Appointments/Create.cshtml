@@ -1,0 +1,162 @@
+﻿@model WebApplication12.Models.Appointment
+
+@{
+    ViewData["Title"] = "حجز موعد جديد";
+    // فحص دور المستخدم الحالي لمعرفة إن كان مريضاً
+    bool isPatient = User.IsInRole("User");
+}
+
+<div class="container-fluid py-4" style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+
+    <div class="mb-4 px-2">
+        <h2 class="fw-bold"><i class="bi bi-calendar-plus ms-2"></i>حجز موعد جديد</h2>
+        <p class="text-muted">@(isPatient ? "قم بجدولة موعدك القادم في العيادة" : "قم بجدولة موعد جديد للمريض في العيادة")</p>
+    </div>
+
+    <div class="card border-0 shadow-sm" style="border-radius:20px; max-width: 850px;">
+        <div class="card-body p-4 p-md-5">
+
+            <form method="post" asp-action="Create" asp-controller="Appointments">
+
+                @* 1. حقل المريض: يختفي تماماً إذا كان المستخدم مريضاً ويظهر فقط للأدمن/الموظف *@
+                @if (!isPatient)
+                {
+                    <div class="mb-4">
+                        <label class="form-label fw-bold small text-uppercase">المريض</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-0"><i class="bi bi-person"></i></span>
+                            <select asp-for="PatientId"
+                                    asp-items="ViewBag.Patients"
+                                    class="form-select custom-input border-0 bg-light">
+                                <option value="">اختر المريض</option>
+                            </select>
+                        </div>
+                        <span asp-validation-for="PatientId" class="text-danger small"></span>
+                    </div>
+                }
+
+                @* 2. حقل الطبيب: يظهر لجميع المستخدمين *@
+                <div class="mb-4">
+                    <label class="form-label fw-bold small text-uppercase">الطبيب المختص</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-0"><i class="bi bi-person-badge"></i></span>
+                        <select asp-for="DoctorId"
+                                asp-items="ViewBag.Doctors"
+                                class="form-select custom-input border-0 bg-light">
+                            <option value="">اختر الطبيب المختص</option>
+                        </select>
+                    </div>
+                    <span asp-validation-for="DoctorId" class="text-danger small"></span>
+                </div>
+
+                @* 3. حقل التاريخ والوقت: يظهر لجميع المستخدمين *@
+                <div class="mb-4">
+                    <label class="form-label fw-bold small text-uppercase">التاريخ والوقت</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-0"><i class="bi bi-clock"></i></span>
+                        <input asp-for="Date" type="datetime-local"
+                               class="form-control custom-input border-0 bg-light" 
+                               min="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
+                    </div>
+                    <span asp-validation-for="Date" class="text-danger small"></span>
+                </div>
+
+                @* 4. حقل حالة الموعد: يختفي تماماً للمريض ويظهر فقط للأدمن والموظفين للتعديل *@
+                @if (!isPatient)
+                {
+                    <div class="mb-4">
+                        <label class="form-label fw-bold small text-uppercase">حالة الموعد</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-0"><i class="bi bi-info-circle"></i></span>
+                            <select asp-for="Status" class="form-select custom-input border-0 bg-light" asp-items="ViewBag.Statuses">
+                                <option value="Pending">قيد الانتظار</option>
+                                <option value="Completed">مكتمل</option>
+                                <option value="Cancelled">ملغي</option>
+                            </select>
+                        </div>
+                        <span asp-validation-for="Status" class="text-danger small"></span>
+                    </div>
+                }
+
+                @* ========================================================
+                   5. قسم اختيار طريقة الدفع الجديد (مدمج بتنسيق متوافق فخم)
+                   ======================================================== *@
+                <div class="mb-4 p-4 border-0 bg-light text-right" style="border-radius: 15px;">
+                    <label class="form-label fw-bold small text-uppercase d-block mb-3" style="color: #374151;">
+                        <i class="bi bi-credit-card-2-front ms-1 text-dark"></i> طريقة دفع رسوم الحجز
+                    </label>
+                    
+                    <div class="d-flex flex-column flex-sm-row gap-4 mt-2">
+                        @* خيار الدفع كاش في العيادة *@
+                        <div class="form-check d-flex align-items-center m-0">
+                            <input class="form-check-input ms-2" type="radio" asp-for="PaymentMethod" value="Cash" checked id="payCash" style="cursor:pointer;" />
+                            <label class="form-check-label fw-normal text-dark select-none" for="payCash" style="cursor:pointer;">
+                                <i class="bi bi-cash-coin text-success ms-1"></i> الدفع عند الوصول (نقداً في العيادة)
+                            </label>
+                        </div>
+
+                        @* خيار الدفع الإلكتروني المستقبلي *@
+                        <div class="form-check d-flex align-items-center m-0">
+                            <input class="form-check-input ms-2" type="radio" asp-for="PaymentMethod" value="Online" id="payOnline" style="cursor:pointer;" />
+                            <label class="form-check-label fw-normal text-dark select-none" for="payOnline" style="cursor:pointer;">
+                                <i class="bi bi-wallet2 text-primary ms-1"></i> دفع إلكتروني فوري (بطاقات / محفظة)
+                            </label>
+                        </div>
+                    </div>
+                    <span asp-validation-for="PaymentMethod" class="text-danger small d-block mt-2"></span>
+                </div>
+
+
+                @* أزرار التحكم الفخمة والتوجيه الذكي عند الإلغاء *@
+                <div class="d-flex gap-2 mt-5">
+                    <button type="submit" class="btn btn-dark px-5 py-2 fw-bold" style="border-radius: 12px;">
+                        حفظ الموعد
+                    </button>
+                    
+                    @if (isPatient)
+                    {
+                        <a asp-action="UserIndex" asp-controller="Dashboard" class="btn btn-light px-4 py-2" style="border-radius: 12px;">
+                            إلغاء
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-action="Index" asp-controller="Appointments" class="btn btn-light px-4 py-2" style="border-radius: 12px;">
+                            إلغاء
+                        </a>
+                    }
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<style>
+    .custom-input {
+        height: 55px;
+        border-radius: 12px 0 0 12px !important; /* انحناء متناسق للـ RTL على اليسار */
+    }
+    .input-group-text {
+        border-radius: 0 12px 12px 0 !important; /* انحناء متناسق للأيقونة على اليمين */
+        padding-inline: 15px;
+    }
+    .form-label {
+        color: #4b5563;
+        margin-bottom: 8px;
+    }
+    /* تحسين شكل أزرار الراديو والتحكم بمحاذاتها باللغة العربية */
+    .form-check-input {
+        float: right !important;
+        margin-left: 0.5rem !important;
+        margin-right: 0 !important;
+    }
+    .select-none {
+        user-select: none;
+    }
+</style>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

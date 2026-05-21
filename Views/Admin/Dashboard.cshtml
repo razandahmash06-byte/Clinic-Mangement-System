@@ -1,0 +1,145 @@
+﻿@{
+    ViewData["Title"] = "لوحة التحكم - المدير";
+}
+
+<style>
+    :root {
+        /* لوحة ألوان عميقة وهادئة جداً */
+        --deep-emerald: linear-gradient(135deg, #134e4a 0%, #0f766e 100%); /* أخضر زمردي داكن */
+        --midnight-blue: linear-gradient(135deg, #1e293b 0%, #334155 100%); /* أزرق ليلي وقور */
+        --warm-slate: linear-gradient(135deg, #3f3f46 0%, #52525b 100%); /* رمادي دافئ */
+        --accent-gold: #f59e0b;
+    }
+
+    .stat-card {
+        border-radius: 24px;
+        border: none;
+        transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        min-height: 180px;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-8px) scale(1.01);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+
+    /* لمسة ضوئية ناعمة جداً في زاوية البطاقة */
+    .stat-card::before {
+        content: "";
+        position: absolute;
+        top: -20%;
+        right: -10%;
+        width: 140px;
+        height: 140px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 50%;
+        z-index: 1;
+    }
+
+    .card-body {
+        position: relative;
+        z-index: 2;
+        padding: 2rem 1.5rem;
+    }
+
+    .stat-label {
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.7);
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        margin-bottom: 10px;
+        display: block;
+    }
+
+    .stat-number {
+        font-size: 3.2rem;
+        font-weight: 800;
+        color: #ffffff;
+        line-height: 1;
+        margin-bottom: 15px;
+    }
+
+    .stat-icon-box {
+        position: absolute;
+        left: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 4rem;
+        color: rgba(255, 255, 255, 0.07);
+        transition: 0.3s;
+    }
+
+    .stat-card:hover .stat-icon-box {
+        color: rgba(255, 255, 255, 0.12);
+        transform: translateY(-50%) rotate(-10deg);
+    }
+
+    .indicator {
+        font-size: 0.75rem;
+        padding: 4px 12px;
+        border-radius: 50px;
+        background: rgba(255, 255, 255, 0.1);
+        color: rgba(255, 255, 255, 0.9);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+</style>
+
+<div class="container-fluid mt-5">
+    <div class="mb-5 pb-3 border-bottom d-flex justify-content-between align-items-end">
+        <div>
+            <h1 class="fw-bold m-0" style="color: #0f172a; font-size: 1.8rem;">لوحة المعلومات الإحصائية</h1>
+            <p class="text-muted m-0 mt-1">متابعة دقيقة لمؤشرات أداء MedCare</p>
+        </div>
+        <div class="badge bg-white text-dark border px-3 py-2 shadow-sm" style="border-radius: 10px;">
+            <i class="bi bi-calendar3 me-2"></i> @DateTime.Now.ToString("dd MMM yyyy")
+        </div>
+    </div>
+    
+    <div class="row">
+        @* بطاقة الأطباء - الأخضر الزمردي الداكن *@
+        <div class="col-md-4 mb-4">
+            <div class="card stat-card text-white" style="background: var(--deep-emerald);">
+                <div class="card-body">
+                    <span class="stat-label">الكادر الطبي</span>
+                    <h2 class="stat-number">@ViewBag.TotalDoctors</h2>
+                    <div class="stat-icon-box">
+                        <i class="bi bi-shield-plus"></i>
+                    </div>
+                    <span class="indicator">طبيب معتمد</span>
+                </div>
+            </div>
+        </div>
+
+        @* بطاقة المرضى - الأزرق الليلي *@
+        <div class="col-md-4 mb-4">
+            <div class="card stat-card text-white" style="background: var(--midnight-blue);">
+                <div class="card-body">
+                    <span class="stat-label">قاعدة المرضى</span>
+                    <h2 class="stat-number">@ViewBag.TotalPatients</h2>
+                    <div class="stat-icon-box">
+                        <i class="bi bi-person-check"></i>
+                    </div>
+                    <span class="indicator">ملف صحي</span>
+                </div>
+            </div>
+        </div>
+
+        @* بطاقة المواعيد - الرمادي الدافئ *@
+        <div class="col-md-4 mb-4">
+            <div class="card stat-card text-white" style="background: var(--warm-slate);">
+                <div class="card-body">
+                    <span class="stat-label">إدارة المواعيد</span>
+                    <h2 class="stat-number">@ViewBag.TotalAppointments</h2>
+                    <div class="stat-icon-box">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+                    <span class="indicator">حجز مسجل</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

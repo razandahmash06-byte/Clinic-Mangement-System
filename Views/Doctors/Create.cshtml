@@ -1,0 +1,58 @@
+﻿@model WebApplication12.Models.Doctor
+
+@{
+    ViewData["Title"] = "إضافة طبيب جديد";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm p-4" style="max-width: 600px; margin: auto; border-radius: 15px; border: none;">
+        <h2 class="text-center mb-4 fw-bold">إضافة طبيب جديد</h2>
+
+        <form asp-action="Create" method="post">
+            @* ملخص الأخطاء لإظهار أي مشكلة في إنشاء الحساب *@
+            <div asp-validation-summary="All" class="text-danger small mb-3"></div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">الاسم الكامل</label>
+                <input asp-for="FullName" class="form-control" placeholder="د. اسم الطبيب" />
+                <span asp-validation-for="FullName" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">التخصص</label>
+                <input asp-for="Specialization" class="form-control" placeholder="مثلاً: قلب، عظام، أطفال..." />
+                <span asp-validation-for="Specialization" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">رقم الهاتف</label>
+                <input asp-for="Phone" class="form-control" placeholder="7XXXXXXXX" />
+                <span asp-validation-for="Phone" class="text-danger"></span>
+            </div>
+
+            <hr class="my-4" />
+            <h5 class="text-muted mb-3"><i class="bi bi-shield-lock me-1"></i> إعدادات الحساب (بيانات الدخول)</h5>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">البريد الإلكتروني</label>
+                @* نستخدم name="Email" ليتم التقاطها في الـ Controller *@
+                <input type="email" name="Email" class="form-control" placeholder="doctor@clinic.com" required />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">كلمة المرور</label>
+                @* نستخدم name="Password" ليتم التقاطها في الـ Controller *@
+                <input type="password" name="Password" class="form-control" placeholder="أدخل كلمة مرور مؤقتة" required />
+            </div>
+
+            <div class="d-grid gap-2 mt-4">
+                <button type="submit" class="btn btn-dark btn-lg py-3 fw-bold">حفظ الطبيب وإنشاء الحساب</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">العودة للقائمة</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

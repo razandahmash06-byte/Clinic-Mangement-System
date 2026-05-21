@@ -1,0 +1,80 @@
+﻿@model List<WebApplication12.Models.Doctor>
+
+@{
+    ViewData["Title"] = "قائمة الأطباء";
+}
+
+<div class="page-card border-0">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold m-0"><i class="bi bi-person-badge ms-2"></i>قائمة الأطباء</h2>
+        <a class="btn btn-dark px-4 py-2" style="border-radius: 10px;" href="/Doctors/Create">
+            <i class="bi bi-plus-lg me-1"></i> إضافة طبيب جديد
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th class="py-3">الاسم الكامل</th>
+                    <th class="py-3">التخصص</th>
+                    <th class="py-3">رقم الهاتف</th>
+                    <th class="py-3 text-center">الإجراءات</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var d in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold">@d.FullName</td>
+                            <td>
+                                <span class="badge bg-light text-dark border px-3 py-2">
+                                    @d.Specialization
+                                </span>
+                            </td>
+                            <td>@d.Phone</td>
+                            <td class="text-center">
+                                <div class="btn-group" dir="ltr">
+                                    <a class="btn btn-outline-dark btn-sm px-3" href="/Doctors/Edit/@d.Id">
+                                        <i class="bi bi-pencil-square"></i> تعديل
+                                    </a>
+                                    <a class="btn btn-outline-danger btn-sm px-3" href="/Doctors/Delete/@d.Id" 
+                                       onclick="return confirm('هل أنت متأكد من حذف هذا الطبيب؟')">
+                                        <i class="bi bi-trash"></i> حذف
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="4" class="text-center py-5 text-muted">
+                            <i class="bi bi-info-circle d-block mb-2 fs-2"></i>
+                            لا يوجد أطباء مضافين حالياً
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    /* تحسين شكل الجدول */
+    .table thead th {
+        font-weight: 600;
+        color: #666;
+        border-top: none;
+    }
+    .table tbody td {
+        padding: 15px 10px;
+    }
+    .btn-group .btn {
+        font-size: 0.85rem;
+    }
+</style>

@@ -1,0 +1,96 @@
+﻿@{
+    ViewData["Title"] = "بوابة الدفع الإلكتروني الآمنة";
+}
+
+<div class="container py-5" style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; direction: rtl;">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            
+            @* بطاقة الفاتورة *@
+            <div class="card border-0 shadow-sm mb-4" style="border-radius: 15px; background: #fff;">
+                <div class="card-body p-4 text-center">
+                    <div class="text-primary mb-3">
+                        <i class="bi bi-shield-check" style="font-size: 3rem;"></i>
+                    </div>
+                    <h4 class="fw-bold text-dark">بوابة السداد الافتراضية</h4>
+                    <p class="text-muted small">عيادة وردة العمراني - دفع آمن ومفرّد</p>
+                    <hr />
+                    <div class="d-flex justify-content-between align-items-center my-2">
+                        <span class="text-secondary small">الحجز لدى:</span>
+                        <span class="fw-bold text-dark">د. @ViewBag.DoctorName</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center my-2">
+                        <span class="text-secondary small">رسوم كشفية الحجز:</span>
+                        <span class="fw-bold text-success fs-5">5,000 ر.ي</span>
+                    </div>
+                </div>
+            </div>
+
+            @* بطاقة إدخال بيانات البطاقة *@
+            <div class="card border-0 shadow" style="border-radius: 20px; background: white;">
+                <div class="card-body p-4 p-md-5">
+                    <h5 class="fw-bold text-dark mb-4"><i class="bi bi-credit-card ms-2 text-primary"></i>بيانات بطاقة الدفع</h5>
+                    
+                    <form asp-action="ConfirmOnlinePayment" method="post">
+                        
+                        @* رقم البطاقة *@
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-secondary">رقم البطاقة (16 رقم)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-0"><i class="bi bi-card-text"></i></span>
+                                <input type="text" class="form-control bg-light border-0 py-2" placeholder="xxxx xxxx xxxx xxxx" required maxlength="19" value="1234 5678 9101 1121" />
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            @* تاريخ الانتهاء *@
+                            <div class="col-6">
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold text-secondary">تاريخ الانتهاء</label>
+                                    <input type="text" class="form-control bg-light border-0 py-2 text-center" placeholder="MM/YY" required value="12/29" />
+                                </div>
+                            </div>
+                            @* الرمز السري *@
+                            <div class="col-6">
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold text-secondary">الرمز السري (CVV)</label>
+                                    <input type="password" class="form-control bg-light border-0 py-2 text-center" placeholder="***" required maxlength="3" value="123" />
+                                </div>
+                            </div>
+                        </div>
+
+                        @* اسم صاحب البطاقة *@
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold text-secondary">اسم حامل البطاقة</label>
+                            <input type="text" class="form-control bg-light border-0 py-2" placeholder="الاسم كما هو مكتوب على البطاقة" required value="المريض الافتراضي" />
+                        </div>
+
+                        @* أزرار التأكيد *@
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary py-3 fw-bold shadow-sm" style="border-radius: 12px;">
+                                <i class="bi bi-lock-fill me-1"></i> تأكيد وإتمام عملية الدفع
+                            </button>
+                            <a asp-action="Create" class="btn btn-light py-2 text-muted small" style="border-radius: 12px;">
+                                إلغاء والعودة وتغيير طريقة الدفع
+                            </a>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+    .input-group-text {
+        border-radius: 0 10px 10px 0 !important;
+    }
+    .form-control {
+        border-radius: 10px 0 0 10px !important;
+    }
+    input:not(.input-group .form-control) {
+        border-radius: 10px !important;
+    }
+</style>

@@ -1,0 +1,225 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using System.Security.Claims
+@inject UserManager<ApplicationUser> UserManager
+@inject SignInManager<ApplicationUser> SignInManager
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - MedCare</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --sidebar-width: 260px;
+            --primary-gray: #1e293b;
+            --medium-gray: #64748b;
+            --light-gray: #f1f5f9;
+            --border-color: #e2e8f0;
+            --bg-body: #f8fafc;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', 'Tajawal', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--primary-gray);
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            right: 0;
+            background: #ffffff;
+            border-left: 1px solid var(--border-color);
+            padding: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            box-shadow: -2px 0 10px rgba(0,0,0,0.01);
+        }
+
+        .sidebar-header {
+            padding-bottom: 25px;
+            border-bottom: 1px solid var(--light-gray);
+            margin-bottom: 20px;
+        }
+
+        .logo-box {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #334155 0%, #1e293b 100%);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            color: #ffffff;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--medium-gray);
+            padding: 11px 16px;
+            margin: 2px 0;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .sidebar a:hover {
+            background: var(--light-gray);
+            color: var(--primary-gray);
+        }
+
+        .sidebar a.active {
+            background: var(--primary-gray);
+            color: #ffffff !important;
+        }
+
+        .main {
+            margin-right: var(--sidebar-width);
+            padding: 40px;
+            min-height: 100vh;
+        }
+
+        .main.full-width { margin-right: 0 !important; }
+
+        .badge-role {
+            background-color: var(--light-gray);
+            color: var(--medium-gray);
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-weight: 600;
+        }
+
+        .section-title {
+            text-transform: uppercase;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+            margin-top: 15px;
+            padding: 0 16px;
+            font-size: 10px;
+            letter-spacing: 1px;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+
+    @if (SignInManager.IsSignedIn(User))
+    {
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header text-center">
+                <div class="logo-box">
+                    <i class="bi bi-heart-pulse-fill fs-2"></i>
+                </div>
+                <h4 class="fw-bold m-0">MED<span style="font-weight: 400; opacity: 0.7;">CARE</span></h4>
+            </div>
+
+            <div class="flex-grow-1 overflow-auto">
+                @{
+                    var currentController = ViewContext.RouteData.Values["Controller"]?.ToString();
+                    var isAdmin = User.IsInRole("Admin");
+                }
+
+                @* --- قسم الرئيسية --- *@
+                <span class="section-title">الرئيسية</span>
+                <a asp-controller="@(isAdmin ? "Admin" : "Dashboard")" asp-action="Dashboard" 
+                   class="@(currentController == "Admin" || currentController == "Dashboard" ? "active" : "")">
+                    <i class="bi bi-grid-1x2-fill"></i> لوحة التحكم
+                </a>
+
+                @* --- نظام الإدارة (للمدير فقط) --- *@
+                @if (isAdmin)
+                {
+                    <span class="section-title">نظام الإدارة</span>
+                    <a asp-controller="Doctors" asp-action="Index" class="@(currentController == "Doctors" ? "active" : "")">
+                        <i class="bi bi-person-badge"></i> إدارة الأطباء
+                    </a>
+                    <a asp-controller="Users" asp-action="Index" class="@(currentController == "Users" ? "active" : "")">
+                        <i class="bi bi-person-gear"></i> حسابات المستخدمين
+                    </a>
+                }
+
+                @* --- العيادة (تظهر للمدير والطبيب) --- *@
+                @if (isAdmin || User.IsInRole("Doctor"))
+                {
+                    <span class="section-title">العيادة والتشخيص</span>
+                    <a asp-controller="Visits" asp-action="Index" class="@(currentController == "Visits" ? "active" : "")">
+                        <i class="bi bi-file-medical"></i> السجلات الطبية
+                    </a>
+                    <a asp-controller="Appointments" asp-action="Index" class="@(currentController == "Appointments" && !isAdmin ? "active" : "")">
+                        <i class="bi bi-calendar-check"></i> مواعيد العيادة
+                    </a>
+                }
+
+                @* --- الاستقبال (تظهر للمدير والاستقبال) --- *@
+                @if (isAdmin || User.IsInRole("Receptionist"))
+                {
+                    <span class="section-title">شؤون المرضى</span>
+                    <a asp-controller="Patients" asp-action="Index" class="@(currentController == "Patients" ? "active" : "")">
+                        <i class="bi bi-people"></i> إدارة المرضى
+                    </a>
+                    <a asp-controller="Appointments" asp-action="Create" class="@(currentController == "Appointments" && ViewContext.RouteData.Values["Action"]?.ToString() == "Create" ? "active" : "")">
+                        <i class="bi bi-calendar-plus"></i> حجز موعد
+                    </a>
+                }
+            </div>
+
+            @* --- معلومات الحساب وتسجيل الخروج --- *@
+            <div class="mt-auto pt-3 border-top">
+                <div class="d-flex align-items-center gap-2 px-2 mb-3">
+                    <div class="bg-light rounded-circle d-flex align-items-center justify-content-center" style="width: 35px; height: 35px;">
+                        <i class="bi bi-person text-muted"></i>
+                    </div>
+                    <div class="overflow-hidden text-end">
+                        @* 
+                           التعديل هنا: جلب الاسم عبر المطالبات (Claims) مباشرة 
+                           لضمان عدم حدوث تضارب مع موديل الصفحة (Appointment)
+                        *@
+                        <p class="mb-0 small fw-bold text-truncate">
+                            @(User.FindFirstValue("FullName") ?? User.Identity?.Name)
+                        </p>
+                        <span class="badge-role">
+                            @(User.IsInRole("Admin") ? "مدير النظام" : User.IsInRole("Doctor") ? "طبيب" : "مستخدم")
+                        </span>
+                    </div>
+                </div>
+                
+                @* 
+                   تغيير Logout إلى Logout العادي بدلاً من Identity Page 
+                   ليتطابق مع الـ AccountController الخاص بك 
+                *@
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="btn btn-outline-danger w-100 btn-sm py-2 d-flex align-items-center justify-content-center gap-2">
+                        <i class="bi bi-box-arrow-right"></i> تسجيل الخروج 
+                    </button>
+                </form>
+            </div>
+        </div>
+    }
+
+    <div class="main @(SignInManager.IsSignedIn(User) ? "" : "full-width")">
+        <div class="container-fluid">
+            @RenderBody()
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

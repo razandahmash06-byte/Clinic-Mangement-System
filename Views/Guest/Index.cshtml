@@ -1,0 +1,114 @@
+﻿@{
+    ViewData["Title"] = "الرئيسية - عيادة وردة";
+}
+
+<div class="hero-section text-white text-center">
+    <div class="overlay">
+        <div class="container" data-aos="fade-up">
+            <h1 class="display-3 fw-bold mb-3">
+                🏥 عيادة وردة
+            </h1>
+            <p class="lead mb-5 fs-4">
+                النظام الذكي لإدارة الرعاية الصحية المتكاملة
+            </p>
+            <div class="d-flex justify-content-center gap-3">
+                <a href="/Account/Login" class="btn btn-light btn-lg px-5 py-3 fw-bold shadow">
+                    تسجيل الدخول
+                </a>
+                <a href="/Account/Register" class="btn btn-outline-light btn-lg px-5 py-3 fw-bold">
+                    إنشاء حساب
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="container mt-5 py-5">
+    <h2 class="text-center mb-2 fw-bold">خدماتنا الطبية</h2>
+    <p class="text-center text-muted mb-5">نقدم أفضل الحلول التقنية لتسهيل الرعاية الصحية</p>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 p-4 text-center h-100 service-card">
+                <div class="fs-1 mb-3 text-dark">
+                    <i class="bi bi-person-check"></i>
+                </div>
+                <h4 class="fw-bold">أطباء متخصصون</h4>
+                <p class="text-muted">
+                    نخبة من الأطباء ذوي الخبرة العالية في مختلف التخصصات الطبية لتقديم أفضل رعاية.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 p-4 text-center h-100 service-card active-card">
+                <div class="fs-1 mb-3 text-dark">
+                    <i class="bi bi-calendar2-check"></i>
+                </div>
+                <h4 class="fw-bold">حجز مواعيد سهل</h4>
+                <p class="text-muted">
+                    نظام جدولة سريع وبسيط يتيح لك حجز موعدك مع الطبيب المختص في ثوانٍ معدودة.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 p-4 text-center h-100 service-card">
+                <div class="fs-1 mb-3 text-dark">
+                    <i class="bi bi-heart-pulse"></i>
+                </div>
+                <h4 class="fw-bold">رعاية شاملة</h4>
+                <p class="text-muted">
+                    خدمات صحية متكاملة تضمن متابعة دقيقة لكل مريض من الزيارة الأولى وحتى الشفاء.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<style>
+    /* تحسين القسم الرئيسي */
+    .hero-section {
+        height: 100vh;
+        background-image: url('https://images.unsplash.com/photo-1586773860418-d37222d8fce3');
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed; /* إضافة تأثير التثبيت عند التمرير */
+    }
+
+    .overlay {
+        background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.5));
+        height: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    /* تحسين الكروت */
+    .service-card {
+        border-radius: 25px;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        background: #ffffff;
+    }
+
+    .service-card:hover {
+        transform: translateY(-15px);
+        shadow: 0 1rem 3rem rgba(0,0,0,.175)!important;
+    }
+
+    .active-card {
+        border-bottom: 5px solid #000; /* تمييز الكرت الأوسط */
+    }
+
+    .btn-lg {
+        border-radius: 15px;
+        transition: 0.3s;
+    }
+
+    /* تحسين الخطوط */
+    h1, h2, h4 {
+        font-family: 'Tajawal', sans-serif;
+    }
+</style>

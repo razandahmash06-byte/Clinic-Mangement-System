@@ -1,0 +1,130 @@
+﻿@model WebApplication12.Models.ApplicationUser
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<WebApplication12.Models.ApplicationUser> UserManager
+
+@{
+    ViewData["Title"] = "تعديل بيانات المستخدم";
+    // التحقق هل المستخدم الذي يفتح الصفحة هو نفسه صاحب الحساب
+    var isCurrentUser = User.Identity.Name == Model.UserName;
+    // جلب الدور الحالي المرسل من الـ Controller
+    var currentRole = ViewBag.CurrentRole as string;
+    
+    // --- الإضافة الجديدة: استقبال رقم الصفحة من الرابط أو من ViewBag ---
+    var returnPage = Context.Request.Query["page"].ToString();
+    if (string.IsNullOrEmpty(returnPage)) {
+        returnPage = ViewBag.ReturnPage?.ToString() ?? "1";
+    }
+}
+
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold"><i class="bi bi-person-gear ms-2"></i>تعديل بيانات الحساب</h2>
+        <p class="text-muted">تحديث معلومات الوصول لـ: <span class="text-dark fw-bold">@Model.FullName</span></p>
+    </div>
+
+    <div class="card border-0 shadow-sm mx-auto" style="border-radius:25px; max-width:600px; overflow:hidden;">
+        <div style="height:8px; background:linear-gradient(to right, #111827, #4b5563);"></div>
+        <div class="card-body p-5">
+            
+            <form asp-action="Edit" method="post">
+                <input type="hidden" asp-for="Id" />
+                
+                @* --- الإضافة الجديدة: إرسال رقم الصفحة مع الـ Form لكي يتذكره الـ Controller --- *@
+                <input type="hidden" name="returnPage" value="@returnPage" />
+
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                <div class="row">
+                    @* حقل حالة الحساب *@
+                    <div class="col-md-12 mb-4">
+                        <div class="form-check form-switch p-3 border" style="border-radius:15px; background-color: #fcfcfc;">
+                            <input class="form-check-input ms-0 me-3" type="checkbox" asp-for="IsActive" id="statusSwitch">
+                            <label class="form-check-label fw-bold small" for="statusSwitch">
+                                @(Model.IsActive ? "الحساب نشط حالياً" : "الحساب معطل حالياً")
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="col-md-12 mb-4">
+                        <label class="form-label fw-bold small text-muted">الاسم الكامل</label>
+                        <input asp-for="FullName" class="form-control custom-input" placeholder="الاسم الكامل للموظف" />
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label fw-bold small text-muted">اسم المستخدم</label>
+                        <input asp-for="UserName" class="form-control custom-input" />
+                        <span asp-validation-for="UserName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label fw-bold small text-muted">البريد الإلكتروني</label>
+                        <input asp-for="Email" type="email" class="form-control custom-input" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                @if (isCurrentUser)
+                {
+                    <div class="border-top pt-4 mt-2">
+                        <div class="alert alert-info py-2 small border-0" style="border-radius:12px;">
+                            <i class="bi bi-shield-lock me-2"></i> يمكنك تحديث كلمة المرور الخاصة بك هنا. اتركها فارغة إذا لم ترد التغيير.
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold small text-muted">كلمة المرور الجديدة</label>
+                            <input name="newPassword" type="password" class="form-control custom-input" placeholder="********" />
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="mb-4">
+                        <label class="form-label fw-bold small text-muted">المسمى الوظيفي (الصلاحية)</label>
+                        <select name="userRole" class="form-select custom-input border-dark">
+                            <option value="Admin" selected="@(currentRole == "Admin")">مدير نظام (Admin)</option>
+                            <option value="Doctor" selected="@(currentRole == "Doctor")">طبيب (Doctor)</option>
+                            <option value="Receptionist" selected="@(currentRole == "Receptionist")">موظف استقبال</option>
+                        </select>
+                    </div>
+                    
+                    <div class="alert alert-light border-0 small text-muted mb-4" style="border-radius:12px; background-color: #f8fafc;">
+                        <i class="bi bi-info-circle me-2"></i>
+                        ملاحظة: لا يمكنك كمسؤول تغيير كلمة مرور المستخدمين الآخرين.
+                    </div>
+                }
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-dark flex-grow-1 py-3 fw-bold" style="border-radius:15px;">
+                        حفظ التغييرات
+                    </button>
+                    @* تعديل زر الرجوع ليأخذك لنفس الصفحة *@
+                    <a asp-action="Index" asp-route-page="@returnPage" class="btn btn-outline-secondary px-4 py-3" style="border-radius:15px;">
+                        رجوع
+                    </a>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<style>
+    .custom-input {
+        border-radius: 12px;
+        padding: 12px;
+        border: 1px solid #e2e8f0;
+        transition: 0.3s;
+    }
+    .custom-input:focus {
+        border-color: #111827;
+        box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.05);
+    }
+    .form-check-input:checked {
+        background-color: #198754;
+        border-color: #198754;
+    }
+</style>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

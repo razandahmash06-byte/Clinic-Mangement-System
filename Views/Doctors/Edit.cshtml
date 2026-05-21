@@ -1,0 +1,42 @@
+﻿@model WebApplication12.Models.Doctor
+
+@{
+    ViewData["Title"] = "تعديل بيانات الطبيب";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm p-4" style="max-width: 600px; margin: auto; border-radius: 15px; border: none;">
+        <h2 class="text-center mb-4 fw-bold">تعديل بيانات الطبيب</h2>
+
+        <form method="post">
+            <input type="hidden" asp-for="Id" />
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">الاسم الكامل</label>
+                <input asp-for="FullName" class="form-control" placeholder="اسم الطبيب" />
+                <span asp-validation-for="FullName" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">التخصص</label>
+                <input asp-for="Specialization" class="form-control" placeholder="التخصص الطبي" />
+                <span asp-validation-for="Specialization" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">رقم الهاتف</label>
+                <input asp-for="Phone" class="form-control" placeholder="رقم الهاتف" />
+                <span asp-validation-for="Phone" class="text-danger small"></span>
+            </div>
+
+            <div class="d-grid gap-2 mt-4">
+                <button type="submit" class="btn btn-dark btn-lg py-3 fw-bold">حفظ التغييرات</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">إلغاء والعودة للقائمة</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

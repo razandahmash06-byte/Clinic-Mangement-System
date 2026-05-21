@@ -1,0 +1,81 @@
+﻿@model WebApplication12.Models.Visit
+
+@{
+    ViewData["Title"] = "تسجيل زيارة";
+}
+
+<div class="container-fluid">
+
+    <div class="mb-4">
+        <h2 class="fw-bold text-dark"><i class="bi bi-clipboard2-pulse ms-2"></i>تسجيل زيارة طبية</h2>
+        <p class="text-muted">توثيق تفاصيل الكشف الطبي والتشخيص للمريض</p>
+    </div>
+
+    <div class="card border-0 shadow-sm" style="border-radius:24px; overflow:hidden;">
+        
+        <div style="height:6px; background:linear-gradient(to right,#111827,#6b7280);"></div>
+
+        <div class="card-body p-5">
+
+            <form method="post">
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold small text-muted text-uppercase">الموعد المرتبط</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-0"><i class="bi bi-calendar-event"></i></span>
+                        <select asp-for="AppointmentId"
+                                asp-items="ViewBag.Appointments"
+                                class="form-select custom-input border-0 bg-light">
+                            <option value="">اختر الموعد المجدول...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold small text-muted text-uppercase">التشخيص (Diagnosis)</label>
+                    <textarea asp-for="Diagnosis"
+                              class="form-control border-0 bg-light"
+                              rows="4"
+                              style="border-radius:15px; resize:none;"
+                              placeholder="اكتب التشخيص الطبي هنا..."></textarea>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold small text-muted text-uppercase">ملاحظات الطبيب (Notes)</label>
+                    <textarea asp-for="Notes"
+                              class="form-control border-0 bg-light"
+                              rows="3"
+                              style="border-radius:15px; resize:none;"
+                              placeholder="أي ملاحظات إضافية أو توصيات..."></textarea>
+                </div>
+
+                <div class="d-flex gap-2 mt-5">
+                    <button type="submit" class="btn btn-dark px-5 py-2 fw-bold" style="border-radius: 12px;">
+                        حفظ بيانات الزيارة
+                    </button>
+                    <a asp-action="Index" class="btn btn-light px-4 py-2" style="border-radius: 12px; border: 1px solid #e5e7eb;">
+                        إلغاء
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<style>
+    .custom-input {
+        height: 55px;
+        border-radius: 0 12px 12px 0 !important; /* متوافق مع RTL */
+    }
+    .input-group-text {
+        border-radius: 12px 0 0 12px !important; /* متوافق مع RTL */
+    }
+    /* تحسين شكل حقول النص عند التركيز */
+    .form-control:focus, .form-select:focus {
+        background-color: #fff !important;
+        border: 1px solid #111827 !important;
+        box-shadow: 0 0 0 4px rgba(17,24,39,0.05);
+    }
+</style>

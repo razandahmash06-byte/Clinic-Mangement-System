@@ -1,0 +1,79 @@
+﻿@model WebApplication12.Models.RegisterViewModel
+
+@{
+    ViewData["Title"] = "إنشاء حساب جديد";
+}
+
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 85vh; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+
+    <div class="card shadow-lg p-4 w-100" style="max-width: 500px; border-radius: 20px; border: none; background-color: white;">
+
+        @* الرأس الخاص بالفورم *@
+        <div class="text-center mb-4">
+            <div class="bg-dark text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
+                <i class="bi bi-person-plus-fill fs-2"></i>
+            </div>
+            <h2 class="fw-normal text-dark">إنشاء حساب</h2>
+            <p class="text-muted small">انضم إلى نظام عيادة وردة الذكي</p>
+        </div>
+
+        @* ملخص الأخطاء البرمجية أو التحقق من البيانات *@
+        <div asp-validation-summary="All" class="text-danger small mb-3 border-0"></div>
+
+        <form asp-action="Register" asp-controller="Account" method="post">
+
+            @* حقل الاسم الكامل *@
+            <div class="mb-3">
+                <label class="form-label small fw-bold text-secondary">الاسم الكامل</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-0 text-muted"><i class="bi bi-person-lines-fill"></i></span>
+                    <input asp-for="FullName" class="form-control bg-light border-0" placeholder="أدخل اسمك الكامل" />
+                </div>
+                <span asp-validation-for="FullName" class="text-danger small"></span>
+            </div>
+
+            @* حقل البريد الإلكتروني *@
+            <div class="mb-3">
+                <label class="form-label small fw-bold text-secondary">البريد الإلكتروني</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-0 text-muted"><i class="bi bi-at"></i></span>
+                    <input asp-for="Email" class="form-control bg-light border-0" placeholder="example@clinic.com" />
+                </div>
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            @* حقل كلمة المرور *@
+            <div class="mb-4">
+                <label class="form-label small fw-bold text-secondary">كلمة المرور</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-0 text-muted"><i class="bi bi-shield-lock"></i></span>
+                    <input asp-for="Password"
+                           type="password"
+                           class="form-control bg-light border-0" 
+                           placeholder="أدخل كلمة مرور قوية" />
+                </div>
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            @* زر إرسال البيانات وتأكيد التسجيل تلقائيًا كـ User *@
+            <button type="submit" class="btn btn-dark w-100 py-2 mt-2 fw-normal" style="border-radius: 10px; letter-spacing: 0.5px;">
+                إنشاء الحساب وبدء الاستخدام
+            </button>
+
+        </form>
+
+        @* الانتقال لصفحة تسجيل الدخول *@
+        <div class="text-center mt-4 border-top pt-3">
+            <span class="text-muted small">لديك حساب بالفعل؟</span>
+            <a href="/Account/Login" class="text-dark fw-bold text-decoration-none small ms-1">
+                 سجل دخولك من هنا
+            </a>
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

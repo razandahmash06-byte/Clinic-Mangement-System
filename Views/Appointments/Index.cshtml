@@ -1,0 +1,236 @@
+﻿@using System.Globalization
+@using WebApplication12.Models
+@model IEnumerable<IGrouping<DateTime, Appointment>>
+@{
+    ViewData["Title"] = "إدارة المواعيد";
+    var searchTerm = ViewBag.SearchTerm as string ?? "";
+    var searchDate = ViewBag.SearchDate as string ?? "";
+    int pageSize = ViewBag.PageSize ?? 10;
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+    var isAdminOrReceptionist = User.IsInRole("Admin") || User.IsInRole("Receptionist");
+}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+<div class="container-fluid py-4" style="background-color: #f8f9fa; min-height: 100vh; direction: rtl; text-align: right;">
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+        <div>
+            <h2 class="fw-normal text-dark m-0">جدول المواعيد</h2>
+            <p class="text-muted small mb-0">نظام عيادة وردة العمراني</p>
+        </div>
+        @if (isAdminOrReceptionist)
+        {
+           
+            <a asp-action="Create" class="btn btn-custom-dark px-4 fw-bold shadow-sm">
+                <i class="bi bi-plus-lg ms-1"></i> حجز جديد
+            </a>
+        }
+    </div>
+
+  
+    <div class="card border-0 shadow-sm mb-4" style="border-radius:10px;">
+        <div class="card-body">
+            <form asp-action="Index" method="get" class="row g-2 align-items-center">
+                <div class="col-md-5">
+                    <input type="text" name="searchTerm" value="@searchTerm" class="form-control form-control-sm border-0 bg-light py-2" placeholder="بحث باسم المريض...">
+                </div>
+                <div class="col-md-3">
+                    <input type="date" name="searchDate" value="@searchDate" class="form-control form-control-sm border-0 bg-light text-muted py-2">
+                </div>
+                <div class="col-md-2">
+                    <select name="pageSize" class="form-select form-select-sm border-0 bg-light py-2" onchange="this.form.submit()">
+                        <option value="5" selected="@(pageSize == 5)">5 سجلات</option>
+                        <option value="10" selected="@(pageSize == 10)">10 سجلات</option>
+                        <option value="20" selected="@(pageSize == 20)">20 سجل</option>
+                    </select>
+                </div>
+                <div class="col-md-2 text-end">
+                    <button type="submit" class="btn btn-custom-grey btn-sm w-100 py-2 fw-bold">تطبيق الفلترة</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        @foreach (var group in Model)
+        {
+            <div class="mt-4 mb-2 ps-1">
+                <h6 class="text-secondary fw-bold">
+                    <i class="bi bi-calendar3 ms-2"></i>
+                    @group.Key.ToString("dddd, dd MMMM yyyy", new CultureInfo("ar-YE"))
+                    @* تم تغيير شارة "اليوم" لرمادي داكن بدلاً من الأحمر *@
+                    @if (group.Key.Date == DateTime.Today) { <span class="badge bg-secondary ms-2 fw-normal">اليوم</span> }
+                </h6>
+            </div>
+
+            <div class="card border-0 shadow-sm overflow-hidden mb-4" style="border-radius:10px;">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0 bg-white">
+                        <thead class="bg-light text-muted small">
+                            <tr>
+                                <th class="ps-4 py-3">المريض</th>
+                                <th>الطبيب</th>
+                                <th class="text-center">الوقت</th>
+                                <th class="text-center">بيانات السداد</th>
+                                <th class="text-center">حالة الموعد</th>
+                                @if (isAdminOrReceptionist) { <th class="text-end pe-4">خيارات</th> }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in group)
+                            {
+                                <tr class="border-top">
+                                    <td class="ps-4 py-3 fw-bold text-dark">@item.Patient?.FullName</td>
+                                    <td><span class="small text-muted border px-2 py-1 rounded-pill bg-white">د. @item.Doctor?.FullName</span></td>
+                                    <td class="text-center small text-secondary">@item.Date.ToString("hh:mm tt", new CultureInfo("ar-YE"))</td>
+                                    
+                                    @* عمود تفاصيل الدفع *@
+                                    <td class="text-center">
+                                        @{
+                                            var pMethod = item.PaymentMethod ?? "Cash";
+                                            var pStatus = item.PaymentStatus ?? "Unpaid";
+                                            
+                                            var methodBadge = pMethod == "Online" ? "badge-online" : "badge-cash";
+                                            var methodText = pMethod == "Online" ? "إلكتروني" : "نقداً";
+                                            
+                                            // تم استبدال الأخضر والأحمر هنا بتدرجات الرمادي والأسود المطفأ
+                                            var statusBadge = pStatus == "Paid" ? "badge-paid" : "badge-unpaid";
+                                            var statusText = pStatus == "Paid" ? "مدفوع" : "غير مدفوع";
+                                        }
+                                        <span class="badge @methodBadge ms-1 fw-normal px-2 py-1">@methodText</span>
+                                        <span class="badge @statusBadge fw-normal px-2 py-1">@statusText</span>
+                                    </td>
+
+                                    <td class="text-center">
+                                        @{
+                                            var statusStr = item.Status?.ToString() ?? "Pending";
+                                            // تم توحيد كل الحالات لتعتمد على تدرجات الأسود والرمادي فقط
+                                            var badgeClass = statusStr switch {
+                                                "Completed" => "bg-custom-dark text-white",
+                                                "Confirmed" => "bg-custom-grey text-white",
+                                                "Pending" => "bg-light text-dark border",
+                                                "Cancelled" or "Canceled" => "bg-custom-light-grey text-muted",
+                                                _ => "bg-light text-secondary"
+                                            };
+                                            var statusTextAr = statusStr switch {
+                                                "Completed" => "مكتمل",
+                                                "Confirmed" => "مؤكد",
+                                                "Pending" => "قيد الانتظار",
+                                                "Cancelled" or "Canceled" => "ملغي",
+                                                _ => statusStr
+                                            };
+                                        }
+                                        <span class="badge @badgeClass fw-normal px-2 py-1" style="font-size: 0.75rem;">@statusTextAr</span>
+                                    </td>
+                                    @if (isAdminOrReceptionist)
+                                    {
+                                        <td class="text-end pe-4">
+                                            <a asp-action="Edit" asp-route-id="@item.Id" class="text-secondary ms-3" title="تعديل"><i class="bi bi-pencil fs-5"></i></a>
+                                            <a asp-action="Delete" asp-route-id="@item.Id" class="text-secondary opacity-75" title="حذف" onclick="return confirm('حذف الموعد؟')"><i class="bi bi-trash fs-5"></i></a>
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="card border-0 shadow-sm text-center py-5" style="border-radius: 10px;">
+            <div class="card-body">
+                <i class="bi bi-inbox text-muted fs-1 opacity-50 d-block mb-3"></i>
+                <p class="text-muted fw-bold m-0">لا توجد مواعيد للعرض حالياً</p>
+            </div>
+        </div>
+    }
+
+    @* الترقيم *@
+    @if (totalPages > 1)
+    {
+        <nav class="mt-4">
+            <ul class="pagination pagination-sm justify-content-center">
+                @for (int i = 1; i <= totalPages; i++)
+                {
+                    <li class="page-item @(i == currentPage ? "active" : "")">
+                        <a class="page-link border-0 mx-1 rounded shadow-sm py-2 px-3 @(i == currentPage ? "bg-custom-dark text-white" : "bg-white text-dark")" 
+                           asp-action="Index" asp-route-page="@i" asp-route-pageSize="@pageSize" 
+                           asp-route-searchTerm="@searchTerm" asp-route-searchDate="@searchDate">@i</a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    }
+</div>
+
+<style>
+    /* أزرار الواجهة - أسود ورمادي فقط */
+    .btn-custom-dark {
+        background-color: #212529 !important;
+        color: #ffffff !important;
+        border: 1px solid #212529 !important;
+        border-radius: 8px;
+        transition: all 0.2s ease-in-out;
+    }
+    .btn-custom-dark:hover {
+        background-color: #343a40 !important;
+        border-color: #343a40 !important;
+    }
+
+    .btn-custom-grey {
+        background-color: #6c757d !important;
+        color: #ffffff !important;
+        border: 1px solid #6c757d !important;
+        border-radius: 8px;
+        transition: all 0.2s ease-in-out;
+    }
+    .btn-custom-grey:hover {
+        background-color: #5a6268 !important;
+        border-color: #545b62 !important;
+    }
+
+    /* خلفيات حالات المواعيد المخصصة */
+    .bg-custom-dark {
+        background-color: #212529 !important;
+    }
+    .bg-custom-grey {
+        background-color: #495057 !important;
+    }
+    .bg-custom-light-grey {
+        background-color: #e2e8f0 !important;
+    }
+
+    /* شارات تفاصيل الدفع (بدون ألوان فاقعة) */
+    .badge-cash {
+        background-color: #f1f5f9 !important;
+        color: #475569 !important;
+        border: 1px solid #cbd5e1 !important;
+    }
+    .badge-online {
+        background-color: #f8fafc !important;
+        color: #0f172a !important;
+        border: 1px solid #94a3b8 !important;
+    }
+    
+    /* شارة "مدفوع" رمادي داكن، وشارة "غير مدفوع" رمادي فاتح خط أسود */
+    .badge-paid {
+        background-color: #343a40 !important;
+        color: #ffffff !important;
+    }
+    .badge-unpaid {
+        background-color: #ffffff !important;
+        color: #212529 !important;
+        border: 1px solid #212529 !important;
+    }
+
+    .table th {
+        font-weight: 600;
+    }
+    .page-link:hover {
+        background-color: #e2e8f0 !important;
+        color: #000 !important;
+    }
+</style>
+

@@ -1,0 +1,55 @@
+﻿@{
+    ViewData["Title"] = "إضافة مستخدم";
+}
+
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold">إنشاء حساب موظف</h2>
+        <p class="text-muted">قم بتعبئة البيانات التالية لمنح صلاحية الدخول للنظام</p>
+    </div>
+
+    <div class="card border-0 shadow mx-auto" style="border-radius:25px; max-width:550px; overflow:hidden;">
+        <div style="height:8px; background:linear-gradient(to right, #111827, #6b7280);"></div>
+        <div class="card-body p-5">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+                <!-- أضف هذا الحقل فوق حقل اسم المستخدم في صفحة Create.cshtml -->
+           <div class="mb-4">
+                 <label class="form-label fw-bold small text-muted">الاسم الكامل</label>
+                  <input name="fullName" class="form-control custom-input" placeholder="الاسم الثلاثي" required />
+              </div>
+                <div class="mb-4">
+                    <label class="form-label fw-bold small text-muted">اسم المستخدم (Username)</label>
+                    <input name="userName" class="form-control custom-input" placeholder="مثلاً: ahmed_2026" required />
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold small text-muted">البريد الإلكتروني</label>
+                    <input name="email" type="email" class="form-control custom-input" placeholder="email@example.com" required />
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold small text-muted">كلمة المرور</label>
+                    <input name="password" type="password" class="form-control custom-input" placeholder="••••••••" required />
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold small text-muted">نوع الحساب (الصلاحية)</label>
+                    <select name="role" class="form-select custom-input">
+                        <option value="Admin">مدير (Admin)</option>
+                        <option value="Doctor">طبيب (Doctor)</option>
+                        <option value="Staff">موظف استقبال (Receptionist)</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-dark w-100 py-3 fw-bold shadow-sm mt-3" style="border-radius:15px;">
+                    حفظ الحساب الجديد
+                </button>
+                
+                <a asp-action="Index" class="btn btn-link w-100 text-decoration-none text-muted mt-2">
+                    إلغاء والعودة للقائمة
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
